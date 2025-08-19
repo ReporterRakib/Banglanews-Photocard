@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bangla News Photocard 400x400</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body{
+      margin:0;
+      font-family:'Noto Serif Bengali', serif;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      min-height:100vh; background:#f7dfe6;
+    }
+    .dashboard{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:12px 0;}
+    .dashboard label{background:#fff; border:1px solid #eee; border-radius:8px; padding:6px 10px; font-size:12px; display:flex; align-items:center; gap:6px;}
+    .dashboard input[type="text"]{border:none; outline:none; font-family:inherit; min-width:120px;}
+    .dashboard input[type="file"]{font-size:12px;}
+    .btn{appearance:none; border:none; background:#111; color:#fff; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:700;}
+    .card{
+      width:400px; height:400px; background:#fff0f4;
+      border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,.12);
+      position:relative; overflow:hidden;
+      display:flex; flex-direction:column; justify-content:space-between;
+    }
+    .topbar{display:flex; justify-content:space-between; padding:6px 10px; font-size:11px; font-weight:600;}
+    .topbar .box{background:#ffffffdd; backdrop-filter:blur(6px); border:1px solid #eee; border-radius:6px; padding:4px 6px;}
+    .photo{flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden; margin:4px 10px; border-radius:10px; position:relative;}
+    .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+}
+    .logo {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    /* background: #ffffffaa; */
+    backdrop-filter: blur(6px);
+    border-radius: 3px;
+    padding: 7px 6px 0px 7px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+    
+    .logo img{height:20px;}
+    .headline{padding:6px 10px; color:#d92036; font-size:24px; font-weight:700; text-align:center; line-height:1.3;}
+    .cta{display:flex; justify-content:center; padding:6px 0 8px;}
+    .cta span{background:#fff; border:1px solid #ccc; border-radius:6px; padding:4px 8px; font-size:11px;}
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <label>তারিখ: <input id="dateInput" type="text" value="২০ এপ্রিল ২০২৫"></label>
+    <label>ওয়েবসাইট: <input id="urlInput" type="text" value="www.banglanews24.com"></label>
+    <label>শিরোনাম: <input id="headlineInput" type="text" value="‘গ্যাসট্রিকোর ব্যথা’ ভেবেছিলেন তামিম, নিয়েছেন ওষুধও"></label>
+    <label>ছবি: <input id="imageInput" type="file" accept="image/*"></label>
+    <button class="btn" id="downloadBtn">PNG ডাউনলোড</button>
+  </div>
+
+  <div class="card" id="post">
+    <div class="topbar">
+      <div class="box" id="dateBox" contenteditable>২০ এপ্রিল ২০২৫</div>
+      <div class="box" id="urlBox" contenteditable>www.banglanews24.com</div>
+    </div>
+    <div class="photo">
+      <img id="heroImg" src="https://via.placeholder.com/400x220.png?text=Upload+Photo" alt="news image">
+      <div class="logo"><img src="https://www.banglanews24.com/public/desktop/img/bn24_logo_3.jpg" alt="logo"></div>
+    </div>
+    <div class="headline" id="headlineBox" contenteditable>
+      ‘গ্যাসট্রিকোর ব্যথা’ ভেবেছিলেন তামিম, নিয়েছেন ওষুধও
+    </div>
+    <div class="cta"><span id="ctaBox" contenteditable>বিস্তারিত আসছে…</span></div>
+  </div>
+
+  <script src="https://unpkg.com/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+  <script>
+    const headlineInput = document.getElementById('headlineInput');
+    const dateInput = document.getElementById('dateInput');
+    const urlInput = document.getElementById('urlInput');
+    const imageInput = document.getElementById('imageInput');
+
+    headlineInput.addEventListener('input', () => document.getElementById('headlineBox').textContent = headlineInput.value);
+    dateInput.addEventListener('input', () => document.getElementById('dateBox').textContent = dateInput.value);
+    urlInput.addEventListener('input', () => document.getElementById('urlBox').textContent = urlInput.value);
+
+    imageInput.addEventListener('change', (e)=>{
+      const f = e.target.files?.[0]; if(!f) return; const r = new FileReader();
+      r.onload = ev => { document.getElementById('heroImg').src = ev.target.result; };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById('downloadBtn').addEventListener('click', async () => {
+      const node = document.getElementById('post');
+      const dataUrl = await htmlToImage.toPng(node);
+      const a=document.createElement('a'); a.href=dataUrl; a.download='photocard-400x400.png'; a.click();
+    });
+  </script>
+</body>
+</html>
